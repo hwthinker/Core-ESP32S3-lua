@@ -10,7 +10,7 @@ Sketch ini:
 
 ## ⚠️ PSRAM harus dimatikan
 
-Board ini memakai chip **ESP32-S3 N16R8** (flash 16MB, PSRAM 8MB octal *di dalam chip*).
+Board ini memakai chip **ESP32-S3R8V**: PSRAM 8MB octal *di dalam chip* bertegangan **1,8V**, ditambah flash eksternal 16MB GD25LQ128 (juga 1,8V).
 PSRAM octal memakai **GPIO33–37**, dan lima jalur kamera juga lewat pin yang sama:
 
 | Sinyal kamera | GPIO | Keterangan          |
@@ -41,8 +41,37 @@ Untuk mengecek varian chip board kamu:
 
 ```bash
 python3 ~/.platformio/packages/tool-esptoolpy/esptool.py --port /dev/ttyACM0 flash_id
-# Features: WiFi, BLE, Embedded PSRAM 8MB ...  → varian R8, PSRAM wajib dimatikan
+# Features: WiFi, BLE, Embedded PSRAM 8MB (AP_1v8)  → PSRAM octal di dalam chip, wajib dimatikan
+
+python3 ~/.platformio/packages/tool-esptoolpy/espefuse.py --port /dev/ttyACM0 summary | grep -E "PSRAM_VENDOR|VDD_SPI|PIN_POWER"
+# PSRAM_VENDOR = AP_1v8, "Flash voltage (VDD_SPI) set to 1.8V by efuse"
 ```
+
+> `esptool flash_id` sempat mencetak "Flash voltage set by eFuse to 3.3V" di board ini. Itu keliru.
+> Tegangan yang benar ada di `espefuse summary`: VDD_SPI dikunci di **1,8V**, dan GPIO33–37 ikut bekerja di 1,8V (`PIN_POWER_SELECTION = VDD_SPI`).
+
+### Bukti: kamera terpasang membuat PSRAM gagal
+
+Diuji dengan firmware yang mengaktifkan PSRAM octal (`-DBOARD_HAS_PSRAM`, `qio_opi`) tanpa menyalakan kamera sama sekali:
+
+| Kondisi                              | Mode PSRAM | Hasil                                                     |
+|--------------------------------------|------------|-----------------------------------------------------------|
+| Kamera terpasang di J2 (tidak di-init) | octal    | ❌ `opi psram: PSRAM ID read error: 0x00000000`, PSRAM 0 byte |
+| Kamera terpasang di J2               | quad       | ❌ `PSRAM ID read error: 0x00ffffff` (wajar, PSRAM-nya octal) |
+| **Kamera dilepas**                   | octal      | ✅ PSRAM 8 MB terbaca, memtest 1 MB tanpa error          |
+
+Artinya PSRAM chip ini normal, tapi modul kamera yang **sekadar terpasang** sudah menahan jalur data PSRAM di GPIO33–37,
+sehingga PSRAM gagal diinisialisasi saat boot. Kamera dan PSRAM **tidak bisa dipakai bersamaan** di board ini:
+
+- butuh kamera → PSRAM dimatikan (setelan contoh ini)
+- butuh PSRAM (misalnya buffer besar) → lepas kamera dari J2
+- butuh keduanya (UXGA, AI vision) → pakai board lain yang jalur kameranya tidak lewat GPIO33–37
+
+### Catatan tegangan I/O
+
+Di chip R8V ini, GPIO33–37 (dan menurut datasheet ESP32-S3 juga GPIO47/48) bekerja di **1,8V**.
+Kamera tetap jalan dengan setelan ini, tetapi kalau board memberi tegangan I/O kamera (DOVDD) 2,8V atau 3,3V,
+pin tersebut menerima tegangan di atas batasnya. Ukur pin DOVDD di J2 dengan multimeter kalau kamera akan dipakai jangka panjang.
 
 ## Pemasangan kamera
 
@@ -60,7 +89,7 @@ pio device monitor -e 02-camera-test        # 115200 baud
 
 Di VS Code, pilih env `env:02-camera-test` di status bar PlatformIO, lalu klik **Upload** dan **Monitor**.
 
-Contoh keluaran (sudah diuji di board N16R8):
+Contoh keluaran (sudah diuji di board ini):
 
 ```
 === Core-ESP32S3 camera test ===
@@ -130,6 +159,7 @@ grep -v -- '---JPEG' foto.txt | base64 -d > foto.jpg
 ## Troubleshooting
 
 - **`esp_camera_init GAGAL: 0x20001` (ESP_ERR_CAMERA_NOT_DETECTED)**: sensor tidak terdeteksi. Cek arah kabel FPC dan pastikan flip-lock terkunci.
-- **Gambar bergaris atau acak**: PSRAM masih aktif. Cek baris `PSRAM terdeteksi`, nilainya harus 0.
+- **`PSRAM ID read error` di log boot**: firmware dikompilasi dengan PSRAM aktif saat kamera terpasang. Pakai env `02-camera-test`, atau di Arduino IDE set **PSRAM: Disabled**.
+- **Gambar bergaris atau acak**: cek baris `PSRAM terdeteksi`, nilainya harus 0. Cek juga kabel FPC.
 - **`[STAT] tidak ada frame!`**: resolusi terlalu besar untuk DRAM. Kembali ke `1` (QVGA).
 - **Gambar gelap**: wajar beberapa detik setelah boot karena auto-exposure sedang menyesuaikan. Arahkan juga kamera ke tempat yang terang.

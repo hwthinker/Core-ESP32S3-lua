@@ -1,6 +1,6 @@
-// Uji kamera OV2640 (konektor FPC 24-pin J2) di Core-ESP32S3 (varian N16R8).
+// Uji kamera OV2640 (konektor FPC 24-pin J2) di Core-ESP32S3 (chip ESP32-S3R8V).
 //
-// PENTING: chip ESP32-S3R8 punya PSRAM octal di dalam chip yang memakai
+// PENTING: chip ESP32-S3R8V punya PSRAM octal 1,8V di dalam chip yang memakai
 // GPIO33..37. Lima pin data kamera (Y2,Y5,Y6,Y7,PCLK) lewat GPIO yang sama,
 // jadi PSRAM HARUS dimatikan (env:02-camera-test di platformio.ini tidak
 // memakai -DBOARD_HAS_PSRAM / qio_opi). Frame buffer ditaruh di DRAM internal,

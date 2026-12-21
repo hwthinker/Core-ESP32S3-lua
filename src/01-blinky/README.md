@@ -44,4 +44,6 @@ LED2 OFF
 ## Catatan
 
 - Env ini mengaktifkan PSRAM octal (`-DBOARD_HAS_PSRAM`, `qio_opi`). Tidak masalah karena contoh ini tidak memakai GPIO33–37.
+  Kalau modul kamera terpasang di J2, log boot akan menampilkan `PSRAM ID read error` dan PSRAM tidak terbaca. LED tetap jalan.
+  Lihat [02-camera-test](../02-camera-test/README.md#bukti-kamera-terpasang-membuat-psram-gagal).
 - Kalau upload macet di `Connecting....`: tahan tombol **BOOT**, tekan dan lepas **RST**, lepas **BOOT**, lalu upload lagi.
