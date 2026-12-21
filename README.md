@@ -21,6 +21,15 @@ Butuh bantuan pemasangan? Sapa kami lewat live chat di [hwthinker.com](https://h
 
 ![esp32s3_luatos_core_pinout](./assets/esp32s3_luatos_core_pinout.jpg)
 
+## Contoh program
+
+| Folder | Isi | Env PlatformIO |
+|--------|-----|----------------|
+| [`src/01-blinky`](src/01-blinky/README.md) | LED onboard GPIO10 & GPIO11 bergantian + status di Serial | `01-blinky` |
+| [`src/02-camera-test`](src/02-camera-test/README.md) | Uji kamera OV2640 di konektor J2 (PSRAM dimatikan) | `02-camera-test` |
+
+Upload salah satu contoh dengan `pio run -e <env> -t upload`. Cara pakai lengkap ada di README tiap folder.
+
 
 ## Install Board
 
@@ -94,7 +103,7 @@ Untuk pengaturan konfigurasi software pastikan data serial  di arahkan Native US
 ### Fitur Program:
 
 1. Mengontrol LED internal pada **GPIO 10** dan **GPIO 11** untuk hidup dan mati secara bergantian.
-2. Mengirimkan status LED ("ON" atau "OFF") ke *Serial Monitor* pada kecepatan komunikasi 9600 baud.
+2. Mengirimkan status LED ("ON" atau "OFF") ke *Serial Monitor* pada kecepatan komunikasi 115200 baud.
 
 Berikut adalah kode lengkapnya:
 
@@ -106,7 +115,7 @@ void setup() {
   // initialize digital pin LED_BUILTIN as an output.
   pinMode(LED1, OUTPUT);
   pinMode(LED2, OUTPUT);
-  Serial.begin(9600);
+  Serial.begin(115200);
 }
 
 // the loop function runs over and over again forever
@@ -130,7 +139,7 @@ void loop() {
 ###  Penjelasan Program:
 
 1. **Pin GPIO**:  pin `led` menunjuk ke GPIO 10 dan GPIO 11, tempat LED internal terhubung.
-2. **Fungsi `Serial.begin(9600)`**: Mengaktifkan komunikasi serial pada baud rate 9600. Fungsi ini memungkinkan board mengirimkan data melalui port USB ke komputer.
+2. **Fungsi `Serial.begin(115200)`**: Mengaktifkan komunikasi serial pada baud rate 115200. Fungsi ini memungkinkan board mengirimkan data melalui port USB ke komputer.
 3. **Fungsi `Serial.println()`**: Mengirimkan string teks ke *Serial Monitor*. Program ini mengirimkan "ON" ketika LED menyala dan "OFF" ketika LED mati.
 
 ## Upload program
@@ -163,7 +172,7 @@ Langkah yang harus dilakukan
 
 1. Unggah program ke board **ESP32-S3**.
 
-2. Buka *Serial Monitor* di Arduino IDE dengan kecepatan komunikasi 9600 baud.
+2. Buka *Serial Monitor* di Arduino IDE dengan kecepatan komunikasi 115200 baud.
 
 3. Amati status LED yang ditampilkan pada Serial Monitor:
 
