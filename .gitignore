@@ -3,3 +3,7 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+
+# hasil uji kamera (02-camera-test / capture.py)
+foto.txt
+foto.jpg
