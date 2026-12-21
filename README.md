@@ -255,3 +255,10 @@ Anda perlu mengatur USB CDC On Boot di toolbar untuk diaktifkan.
 | LEDA | IO10      | Active High     |
 | LEDB | IO11      | Active High     |
 
+
+## Referensi
+
+- [LuatOS Wiki — ESP32-S3](https://wiki.luatos.org/chips/esp32s3/index.html): dokumentasi resmi board ESP32S3-CORE dari LuatOS. Isinya deskripsi produk, sumber daya hardware, definisi pin, power supply, LED, dan tombol.
+  - [Detail board ESP32S3-CORE](https://wiki.luatos.org/chips/esp32s3/board.html)
+  - [Hardware data](https://wiki.luatos.org/chips/esp32s3/hardware.html)
+  - [PCB / BOM interaktif](https://wiki.luatos.org/_static/bom/esp32s3.html): dipakai untuk menelusuri jalur konektor kamera J2 ke GPIO di contoh [02-camera-test](src/02-camera-test/README.md)
