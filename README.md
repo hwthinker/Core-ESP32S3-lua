@@ -258,6 +258,7 @@ Anda perlu mengatur USB CDC On Boot di toolbar untuk diaktifkan.
 
 ## Referensi
 
+- https://wiki.luatos.org/chips/esp32s3/board.html
 - [LuatOS Wiki — ESP32-S3](https://wiki.luatos.org/chips/esp32s3/index.html): dokumentasi resmi board ESP32S3-CORE dari LuatOS. Isinya deskripsi produk, sumber daya hardware, definisi pin, power supply, LED, dan tombol.
   - [Detail board ESP32S3-CORE](https://wiki.luatos.org/chips/esp32s3/board.html)
   - [Hardware data](https://wiki.luatos.org/chips/esp32s3/hardware.html)
